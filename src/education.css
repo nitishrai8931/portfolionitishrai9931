@@ -1,0 +1,38 @@
+#education-page {
+ --dx:0px; --dy:0px; --cursor-x:52%; --cursor-y:44%;
+ --ease:cubic-bezier(.16,1,.3,1);
+ font-family:Inter,sans-serif;
+ padding:max(84px,14dvh) 5.5% clamp(40px,7dvh,96px);
+
+ background:#111615;
+}
+.edu-depth {position:absolute;inset:-9px;transform:translate(calc(var(--dx)*8),calc(var(--dy)*8))}
+.edu-mask {
+ --spot:radial-gradient(circle var(--radius) at var(--cursor-x) var(--cursor-y),white 0%,white 40%,rgba(255,255,255,.75) 60%,#fff6 75%,rgba(255,255,255,.12) 88%,transparent 100%);
+ -webkit-mask-image:var(--spot);mask-image:var(--spot);opacity:0;transition:opacity .45s;
+}
+.tracking .edu-mask {opacity:1}
+.edu-shade {background:linear-gradient(#0003 25%,#0001 44%,#000b 100%)}
+.edu-heading {transform:translate(calc(var(--dx)*-4),calc(var(--dy)*-4))}
+.edu-heading span:first-child {font-family:'Playfair Display',serif}
+.edu-details {transform:translate(calc(var(--dx)*-2),calc(var(--dy)*-2));text-shadow:0 1px 6px #0009}
+.edu-label {font-size:11px;text-transform:uppercase;letter-spacing:.18em;font-weight:500}
+#education-page a {text-shadow:none;transition:transform .3s var(--ease)}
+#education-page a:hover {opacity:1}
+@keyframes educationReveal {from{opacity:0;transform:translateY(28px);filter:blur(12px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes educationFadeUp {from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes educationZoom {from{transform:scale(1.12)}to{transform:scale(1)}}
+@media(prefers-reduced-motion:no-preference){
+ #education-page:not(.entered) :is(.edu-heading,.edu-details){opacity:0}
+ .entered .edu-depth img{animation:educationZoom 1.8s var(--ease) both}
+ .entered .edu-heading p{animation:educationFadeUp .8s var(--ease) .1s both}
+ .entered .edu-heading span{animation:educationReveal 1.1s var(--ease) .25s both}
+ .entered .edu-heading span+span{animation-delay:.42s}
+ .entered .edu-details>div{animation:educationFadeUp 1s var(--ease) .7s both}
+ .entered .edu-details>div+div{animation-delay:.85s}
+}
+@media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){.edu-mask{opacity:.58}}
+@media(max-width:767px){
+ #education-page{padding-top:max(84px,10dvh)}
+ .edu-shade{background:linear-gradient(#0003 15%,#0008 40%,#000c)}
+}
