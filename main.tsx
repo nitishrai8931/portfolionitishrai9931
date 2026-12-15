@@ -1,3 +1,4 @@
+import Skills from './src/Skills'
 import Education from './src/Education'
 import Contact from './src/Contact'
 import './src/index.css'
@@ -21,7 +22,7 @@ const projects=[
  ['RHCSA labs','Linux · Practice collection','I use these EX200 exercises to practise managing user access, configuring storage and troubleshooting Red Hat Enterprise Linux services.','RHCSA']
 ]
 function Portfolio({reset}:{reset:()=>void}){
- const nav=links.map(name=><a key={name} href={name==='Skills'?'/explore/index.html?view=skills':'/?view='+name.toLowerCase()}>{name}</a>)
+ const nav=links.map(name=><a key={name} href={'/?view='+name.toLowerCase()}>{name}</a>)
  return <main className="garden">
   <section id="home" className="relative min-h-[100svh] overflow-hidden bg-[#f6e6d3]">
    <BoomerangVideoBg src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260511_131941_d136af49-e243-493a-be14-6ff3f24e09e6.mp4"/>
@@ -81,7 +82,7 @@ function Portfolio({reset}:{reset:()=>void}){
     </div>
    </div>
   </section>
-  <section id="skills" className="paper !pt-0"><p className="kicker">04 / Skills</p><h2>Tools I work with</h2><a className="inline-block mb-8 rounded-full bg-[#1f2a1d] text-white px-6 py-3" href="/explore/index.html?view=skills">Explore my skills ↗</a>
+  <section id="skills" className="paper !pt-0"><p className="kicker">04 / Skills</p><h2>Tools I work with</h2><a className="inline-block mb-8 rounded-full bg-[#1f2a1d] text-white px-6 py-3" href="/?view=skills">Explore my skills ↗</a>
    {[['Systems','RHEL, Bash, SSH, systemd, SELinux, firewalld, LVM, NFS and Apache'],['Development','Python, JavaScript, TypeScript, Node.js, Express, React and REST APIs'],['Data & tooling','PostgreSQL, MongoDB, Git, GitHub, Postman and VMware'],['Currently exploring','Python automation, AI agents, Docker and cloud infrastructure']].map(([a,b])=><div key={a} className="entry"><h3>{a}</h3><p>{b}</p></div>)}
   </section>
   <footer id="contact" className="bg-[#1f2a1d] text-white"><div className="paper">
@@ -128,5 +129,5 @@ function App(){
 }
 const view = new URLSearchParams(location.search).get('view')
 createRoot(document.getElementById('root')!).render(
-  view==='education' ? <Education/> : view==='contact' ? <Contact/> : view==='projects' ? <Projects projects={projects} github={github}/> : view==='experience' ? <Experience/> : <App/>
+  view==='skills' ? <Skills/> : view==='education' ? <Education/> : view==='contact' ? <Contact/> : view==='projects' ? <Projects projects={projects} github={github}/> : view==='experience' ? <Experience/> : <App/>
 )

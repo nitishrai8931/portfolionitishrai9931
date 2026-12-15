@@ -6,7 +6,7 @@ import './experience.css'
 const film = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260611_183632_c311af08-e4b7-458f-81e7-79847a49b3d3.mp4'
 const tracks = [
   {name:'NIC', title:'Developer Intern', organisation:'National Informatics Centre', date:'1–30 May 2026 · Delhi',
-   copy:'At Shastri Park, I worked on a network monitoring portal, bringing together web development and networking.', link:'/explore/index.html?view=skills', action:'Explore skills'},
+   copy:'At Shastri Park, I worked on a network monitoring portal, bringing together web development and networking.', link:'/?view=skills', action:'Explore skills'},
   {name:'SIH', title:'Team Lead', organisation:'Smart India Hackathon', date:'2026 · Team leadership',
    copy:'I led my team in developing two proposals for public agencies, one for personalised training and another for tracking land acquisition.', link:'/?view=projects', action:'See projects'}
 ]
