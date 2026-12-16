@@ -1,164 +1,133 @@
-import React,{useRef,useLayoutEffect} from 'react'
-import {Server,Code2,Terminal,Database,Wrench} from 'lucide-react'
+/// <reference types="vite/client" />
+import {useState,useRef,useLayoutEffect} from 'react'
+import {ArrowLeft, ArrowRight, ArrowDown, Terminal, CodeXml, Database, Server, Network, Cloud, Cpu, FolderTree} from 'lucide-react'
+import {skills,categories} from './skillData'
 import './skills.css'
-const git='https://github.com/nitishrai8931'
-const pins=["https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260730_230438_d526b8b6-8a2e-4e3b-9993-3908acae03a7.png", "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260730_230442_140bc25b-b165-4249-904a-f708bff6970e.png", "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260730_230448_825949c9-ccdb-4857-b4a6-e349eccc9010.png"]
-const cards=[
- ['Systems','Linux & RHEL','SSH, systemd, SELinux, firewalld, LVM and NFS.',git+'/RHCSA'],
- ['Development','Backend APIs','Node.js, Express, JavaScript and TypeScript.','/?view=projects'],
- ['Automation','Python & Bash','Scripts for repetitive tasks and Linux workflows.','/#skills'],
- ['Data','Databases','PostgreSQL, MongoDB and relational data modelling.','/?view=projects'],
- ['Workflow','Developer tools','Git, GitHub, Postman and VMware.',git]
-]
 
-function hideImage(e:React.SyntheticEvent<HTMLImageElement>){e.currentTarget.hidden=true}
-function jump(top:number){
- window.scrollTo({top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
-}
-function animate(root:HTMLElement){
-const $=(selector:string)=>root.querySelector<HTMLElement>(selector)!
-const track=$('.track')
-let frame=0
-const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)')
-const clamp=(v:number,min=0,max=1)=>Math.min(max,Math.max(min,v))
-const lerp=(a:number,b:number,t:number)=>a+(b-a)*t
-const smoothstep=(a:number,b:number,s:number)=>{const x=clamp((s-a)/(b-a));return x*x*(3-2*x)}
-function segmentInOut(s:number,a:number,b:number,c:number,d:number){
- const enter=smoothstep(a,b,s),exit=smoothstep(c,d,s)
- return {enter,exit,active:enter*(1-exit)}
-}
-let targetMouseX=0,targetMouseY=0,mouseX=0,mouseY=0,targetScroll=0,smoothScroll=0,initialized=false,rafPending=false
-const getScrollDistance=()=>clamp(scrollY,0,3700)
-const style=$('.world').style
-const set=(key:string,value:string|number)=>style.setProperty(key,String(value))
-function tick(){if(!rafPending){rafPending=true;frame=requestAnimationFrame(update)}}
-function update(){
- rafPending=false
-targetScroll = getScrollDistance();
-if (!initialized || reduceMotion.matches) { smoothScroll = targetScroll; initialized = true; }
-else { smoothScroll = lerp(smoothScroll, targetScroll, 0.14); }
-if (Math.abs(smoothScroll - targetScroll) < 0.08) smoothScroll = targetScroll;
-mouseX = lerp(mouseX, targetMouseX, 0.12);
-mouseY = lerp(mouseY, targetMouseY, 0.12);
-const frame2 = segmentInOut(smoothScroll, 520, 850, 1450, 1880);
-const frame3 = segmentInOut(smoothScroll, 1450, 1880, 2780, 3340);
-const progress = clamp(smoothScroll / 2700);
-const introExit = smoothstep(250, 850, smoothScroll);
-const sightsEnterRaw = smoothstep(2760, 3560, smoothScroll);
-const sightsEnter = Math.pow(sightsEnterRaw, 1.55);
-const blurActive = clamp(frame2.active + frame3.active);
-const frame2Opacity = frame2.active * (1 - frame3.enter);
-const splitDrift = Math.pow(frame2.enter, 1.5);
-const panel2Opacity = frame2.active * (1 - frame2.exit);
-const panel3Opacity = frame3.active * (1 - frame3.exit);
-const backScale = 0.76 + progress * 0.2 + frame2.enter * 0.18 + frame3.enter * 0.16;
-const sharedHeroY = progress * -74;
-const sharedHeroScale = progress * 0.23;
-  set('--mx',reduceMotion.matches ? 0 : mouseX)
-  set('--my',reduceMotion.matches ? 0 : mouseY)
-  set('--back-opacity',(1 - frame2.active * 0.06))
-  set('--back-x',`${mouseX * -12}px`)
-  set('--back-y',`${mouseY * -4}px`)
-  set('--back-scale',backScale)
-  set('--four-y',`${10 + progress * 10}vh`)
-  set('--four-scale',0.78 + progress * 0.16)
-  set('--bazaar-y',`${20 - progress * 8}vh`)
-  set('--blur-px',`${blurActive * 14}px`)
-  set('--back-brightness',1 - blurActive * 0.255)
-  set('--bazaar-blur-px',`${frame2.active * 14}px`)
-  set('--shade-opacity',"1")
-  set('--shade-z',frame2.active > 0.02 ? "2" : "0")
-  set('--shade-top-alpha',blurActive * 0.465)
-  set('--shade-mid-alpha',blurActive * 0.42)
-  set('--shade-bottom-alpha',blurActive * 0.51)
-  set('--title-y',`${introExit * -210}px`)
-  set('--title-scale',1 - introExit * 0.08)
-  set('--title-opacity',1 - introExit)
-  set('--bridge-x',`calc(-50% + ${mouseX * 18}px)`)
-  set('--bridge-y',`${mouseY * 8 + sharedHeroY - frame2.exit * 760}px`)
-  set('--bridge-bottom',`${5 - frame2.enter * 13}vh`)
-  set('--bridge-width',`${67.2 + frame2.enter * 37.8}vw`)
-  set('--bridge-scale',1.02 + sharedHeroScale + frame2.exit * 0.46)
-  set('--split-left-x',`calc(-50% + ${-splitDrift * 46}vw + ${mouseX * 22}px)`)
-  set('--split-left-y',`${mouseY * 10 + sharedHeroY - splitDrift * 180}px`)
-  set('--split-left-scale',1 + sharedHeroScale + frame2.enter * 0.74)
-  set('--split-right-x',`calc(-50% + ${ splitDrift * 46}vw + ${mouseX * 22}px)`)
-  set('--split-right-y',`${mouseY * 10 + sharedHeroY - splitDrift * 180}px`)
-  set('--split-right-scale',1 + sharedHeroScale + frame2.enter * 0.74)
-  set('--frame2-opacity',frame2Opacity)
-  set('--frame2-x',`calc(-50% + ${mouseX * 10}px)`)
-  set('--frame2-y',`calc(-50% + ${mouseY * 8 - frame2.exit * 150}px)`)
-  set('--frame2-scale',1.06 + frame2.enter * 0.08 + frame2.exit * 0.08)
-  set('--intro-copy-y',`${introExit * 90}px`)
-  set('--intro-copy-opacity',1 - introExit)
-  set('--panel2-opacity',panel2Opacity)
-  set('--panel2-y',`calc(-50% + ${-frame2.exit * 86 + (1 - frame2.enter) * 58}px)`)
-  set('--panel3-opacity',panel3Opacity)
-  set('--panel3-y',`calc(-50% + ${-frame3.exit * 86 + (1 - frame3.enter) * 58}px)`)
- $('.intro').inert=introExit>.8
- $('.two').inert=panel2Opacity<.45
- $('.three').inert=panel3Opacity<.45
- track.style.opacity=String(sightsEnter)
- track.inert=sightsEnter<.1
- track.style.clipPath='inset('+Math.max(0,scrollY-3700)+'px -40px 0)'
- $('.next').hidden=smoothScroll>3400
- const chapter=smoothScroll<700?0:smoothScroll<1650?1:smoothScroll<2720?2:3
- const labels=['Scroll to explore ↓','Backend ↓','All skills ↓','All skills ↓']
- if($('.next').textContent!==labels[chapter])$('.next').textContent=labels[chapter]
- $('.next').dataset.y=String([1100,2300,3700,3700][chapter])
- if(smoothScroll!==targetScroll||Math.abs(mouseX-targetMouseX)+Math.abs(mouseY-targetMouseY)>.001)tick()
+const marks=import.meta.glob<string>('./skill-logos/*.svg',{query:'?raw',import:'default',eager:true})
+const icons=[Terminal, CodeXml, Database, Server, Network, Cloud, Cpu]
+const ease=(n:number)=>{const t=Math.max(0,Math.min(1,n));return t*t*(3-2*t)}
+
+function Letters({text}:{text:string}){
+ return <>{Array.from(text,(letter,i)=>{
+  const Icon=icons[Math.floor(i/2)%7]
+  return <span key={i} aria-hidden style={{animationDelay:i*42+'ms'}}>{i%2===0&&<Icon/>}{letter}</span>
+ })}</>
 }
 
-function move(e:PointerEvent){
- if(reduceMotion.matches||e.pointerType!=='mouse')return
- targetMouseX=e.clientX/innerWidth-.5
- targetMouseY=e.clientY/innerHeight-.5
- tick()
-}
-addEventListener('scroll',tick,{passive:true})
-addEventListener('pointermove',move,{passive:true})
-addEventListener('resize',tick)
-update()
-return ()=>{
- cancelAnimationFrame(frame)
- removeEventListener('scroll',tick)
- removeEventListener('pointermove',move)
- removeEventListener('resize',tick)
-}
-}
 export default function Skills(){
- const ref=useRef<HTMLDivElement>(null)
+ const stage=useRef<HTMLElement>(null)
+ const deck=useRef<HTMLDivElement>(null)
+ const end=useRef<HTMLElement>(null)
+ const [group,filter]=useState<typeof categories[number]>('All')
+ const [index,select]=useState(0)
+ const [wheel,setWheel]=useState(false)
+ const drag=useRef<number|null>(null)
+ const items=skills.filter(s=>group==='All'||group===s[1])
+ const count=items.length
+ const offset=(i:number)=>((i-index+count+Math.floor(count/2))%count)-Math.floor(count/2)
+ const move=(delta:number)=>select(n=>(n+delta+count)%count)
+
  useLayoutEffect(()=>{
-   document.title='Skills — Nitish Rai'
-   return animate(ref.current!)
- },[])
- return <div ref={ref} className="skills-view">
- <header><a href="/#home">← Nitish Rai</a><nav><a href="/?view=skills" aria-current="page">Skills</a></nav></header>
- <main><div className="world">
-<img className="sky" src="https://raft-blast-61784561.figma.site/_assets/v11/16b5007d9c93971e26ffe4e0e3e37946f6bd538c.png" alt="" decoding="async" onError={hideImage}/>
-<div className="back"><img className="glow" src="https://raft-blast-61784561.figma.site/_assets/v11/8a7f8af50e0ce92ec2e228e7b0b4112178c51cf1.png" alt="" decoding="async" onError={hideImage}/><img className="town" src="https://raft-blast-61784561.figma.site/_assets/v11/864afe00e41e2fa20a5aa546e15cb807e0f81384.png" alt="" decoding="async" onError={hideImage}/></div>
-<div className="shade"></div>
-<h1>SKILLS</h1>
-<img className="split left" src="https://raft-blast-61784561.figma.site/_assets/v11/7536d7b60a1fce482cf6edf3f0bffd3bad5d0f8a.png" alt="" decoding="async" onError={hideImage}/><img className="split right" src="https://raft-blast-61784561.figma.site/_assets/v11/392db6a6a6b98e868bd7f8d3f55bb719d51e5028.png" alt="" decoding="async" onError={hideImage}/>
-<img className="bridge" src="https://raft-blast-61784561.figma.site/_assets/v11/c6a6d8ef49bca43f708aa852692942c45ec950d4.png" alt="" decoding="async" onError={hideImage}/><img className="river" src="https://raft-blast-61784561.figma.site/_assets/v11/ba75252bab2b1c510987b74837770f7bc8a6b2d4.png" alt="" decoding="async" onError={hideImage}/>
+  document.title='Skills — Nitish Rai'
+  const section=stage.current!, stack=deck.current!, finale=end.current!
+  const media=matchMedia('(max-width: 760px), (max-height: 570px), (prefers-reduced-motion: reduce)')
+  let frame=0,previous=false,step=-1
+  function draw(){
+   frame=0
+   const box=section.getBoundingClientRect()
+   const height=section.firstElementChild!.clientHeight
+   const p=media.matches?1:Math.min(1,Math.max(0,-box.top/(box.height-height)))
+   const active=p>=.73
+   if(previous!==active){setWheel(active);previous=active;if(step!==-1)step=0}
+   const turn=Math.max(0,Math.round((p-.73)*12))
+   if(step===-1)step=turn
+   if(active && turn!==step){
+    const delta=turn-step
+    select(n=>(n+delta+count)%count)
+    step=turn
+   }
+   section.style.setProperty('--intro',String(1-ease(p/.14)))
+   section.style.setProperty('--mid',String(ease((p-.24)/.09)*(1-ease((p-.42)/.09))))
+   if(!active)stack.querySelectorAll<HTMLElement>('.tech-slot').forEach((el,i)=>{
+    const d=i-2.5,side=Math.sign(d)
+    const scatter=ease((p-.012*i)/.21), gather=ease((p-.49-.012*i)/.17)
+    const x=(d*(1-scatter)+side*(2.22+.13*Math.abs(d))*scatter)*(1-gather)
+    const y=(.56+.066*d*d)*(1-scatter)+(Math.abs(d)-1.5)*scatter
+    el.style.transform='translate(-50%,-50%) translate(calc(var(--gap)*'+x+'),calc(var(--card)*'+(y*(1-gather))+')) rotate('+(d*6+side*scatter*13)*(1-gather)+'deg) rotateY('+scatter*side*12+'deg) scale('+(1-scatter*.22)+')'
+   })
+   const progress=ease((innerHeight-finale.getBoundingClientRect().top)/innerHeight)
+   finale.style.setProperty('--travel',(media.matches?0:1-progress)*24+'vw')
+  }
+  function queue(){if(!frame)frame=requestAnimationFrame(draw)}
+  const observer='IntersectionObserver' in window?new IntersectionObserver(entries=>{
+   for(const e of entries)if(e.isIntersecting){e.target.classList.add('entered');observer?.unobserve(e.target)}
+  }):null
+  observer?.observe(section);observer?.observe(finale)
+  draw()
+  window.addEventListener('scroll',queue,{passive:true})
+  window.addEventListener('resize',queue)
+  media.addEventListener('change',queue)
+  return ()=>{observer?.disconnect();cancelAnimationFrame(frame);window.removeEventListener('scroll',queue);window.removeEventListener('resize',queue);media.removeEventListener('change',queue)}
+ },[count,wheel])
 
-
- <div className="intro">
-  <p>I build APIs with Node.js, automate tasks with Python and manage the Linux systems behind them.</p>
-  <div className="tags"><button onClick={()=>jump(1100)}>Linux</button><button onClick={()=>jump(2300)}>Backend</button><button onClick={()=>jump(3700)}>All skills</button></div>
+ function explore(){
+  const s=stage.current!
+  window.scrollTo({top:s.offsetTop+s.offsetHeight-s.firstElementChild!.clientHeight})
+ }
+ return <main className="skill-story">
+ <section ref={stage} className={'sk-stage '+(wheel?'wheel':'')}>
+ <div className="sk-screen">
+ <header><a href="./#home"><ArrowLeft size={17}/> Nitish Rai</a><span>04 / Skills</span></header>
+ <div className="sk-opening">
+ <h1 aria-label="Technical Skills"><Letters text="Technical"/> <em><Letters text="Skills"/></em></h1>
+ <p>Technologies I use to build, automate, and solve real-world problems.</p>
  </div>
- <section className="panel two"><h2>Linux administration</h2><p>My RHEL practice covers SSH access, SELinux policies, firewall rules, systemd services and LVM storage.</p><a href={git+'/RHCSA'}>Explore my labs ↗</a></section>
- <section className="panel three"><h2>Backend development</h2><p>I use Express for REST APIs, PostgreSQL and MongoDB for data, and Python for repetitive tasks.</p><a href="/?view=projects">View my projects ↗</a></section>
- <button className="next" onClick={e=>jump(Number(e.currentTarget.dataset.y))}>Scroll to explore ↓</button>
+ <h2 className="sk-middle">Building systems.<br/>Writing code.<br/><em>Automating workflows.</em></h2>
+ <div className="sk-filters" aria-label="Skill categories" role="group">
+ {categories.map(c=><button key={c} aria-pressed={group===c} onClick={()=>{filter(c);select(0)}}>{c}</button>)}
  </div>
- <section className="track" aria-label="All skills">
- {cards.map(([kind,name,desc,url],i)=>{
-   const Icon=[Server,Code2,Terminal,Database,Wrench][i]
-   return <a className="card" key={name} href={url} target={url.startsWith('https:')?'_blank':undefined} rel="noopener noreferrer">
-    <small>{kind} ↗</small><Icon aria-hidden/><img alt="" src={pins[i%3]} onError={hideImage} onLoad={e=>e.currentTarget.previousElementSibling?.classList.add('hidden')}/>
-    <strong>{name}</strong><p>{desc}</p>
-   </a>
+ <div ref={deck} className="sk-deck" role="region" aria-label="Technology carousel" tabIndex={wheel?0:-1}
+ onKeyDown={e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}}}
+ onPointerDown={e=>{if(wheel){drag.current=e.clientX;e.currentTarget.setPointerCapture(e.pointerId)}}}
+ onPointerCancel={()=>drag.current=null}
+ onPointerUp={e=>{if(drag.current===null)return
+ const dx=e.clientX-drag.current;drag.current=null
+ if(Math.abs(dx)>32)move(dx<0?1:-1)
+ else {const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>('[data-pos]');if(hit)move(Number(hit.dataset.pos))}
+ }}>
+ {(wheel?items:skills.slice(0,6)).map(([name,cat,id,color,desc],i)=>{
+  const pos=offset(i), logo=marks['./skill-logos/'+id+'.svg']
+  const Glyph=name==='SSH'?Terminal:name==='NFS'?FolderTree:Cpu
+  return <div key={name} className="tech-slot" aria-hidden={wheel&&pos!==0} data-pos={pos}
+   style={wheel?{transform:'translate(-50%,-50%) translate(calc(var(--gap)*'+pos+' * 1.24), '+Math.min(80,pos*pos*13)+'px) rotate('+pos*5+'deg) rotateY('+pos*-6+'deg) scale('+(pos ? .92 : 1)+')',opacity:Math.abs(pos)>2?0:1,pointerEvents:Math.abs(pos)>2?'none':'auto',zIndex:20-Math.abs(pos)}:undefined}>
+   <div className="tech-enter" style={{animationDelay:wheel?'0ms':360+i*90+'ms'}}>
+   <div className="tech-paper" onPointerMove={e=>{
+    if(e.pointerType!=='mouse')return
+    const b=e.currentTarget.getBoundingClientRect()
+    e.currentTarget.style.setProperty('--tilt','rotateY('+((e.clientX-b.left)/b.width-.5)*14+'deg) rotateX('+( .5-(e.clientY-b.top)/b.height)*12+'deg)')
+   }}>
+   <small>{cat}</small>
+   {logo?<span className="tech-logo" aria-hidden style={{color}} dangerouslySetInnerHTML={{__html:logo}}/>:<Glyph className="tech-logo" color={color}/>}
+   <strong>{name}</strong><p>{desc}</p>
+   </div></div></div>
  })}
- <button onClick={()=>jump(0)}>Back to top ↑</button>
- </section></main></div>
+ </div>
+ {!wheel?<button className="sk-skip" onClick={explore}><ArrowDown size={16}/> Explore skills</button>:
+ <div className="sk-controls">
+ <p aria-live="polite"><b>{items[index][0]}</b> · {items[index][4]}</p>
+ <div><button disabled={count<2} aria-label="Previous technology" onClick={()=>move(-1)}><ArrowLeft/></button>
+ {index+1} / {count}
+ <button disabled={count<2} aria-label="Next technology" onClick={()=>move(1)}><ArrowRight/></button></div>
+ </div>}
+ </div></section>
+ <section ref={end} className="sk-end">
+ <svg viewBox="0 0 1000 400" aria-hidden><path d="M0 75H220L390 245H680L840 85H1000M0 350H155L425 80H625L880 335H1000"/>{[[220,75],[390,245],[680,245],[840,85],[155,350],[425,80],[625,80],[880,335]].map(([x,y])=><circle key={x} cx={x} cy={y} r="5"/>)}</svg>
+ <code aria-hidden>$ system.init() &nbsp; → &nbsp; run_pipeline() &nbsp; → &nbsp; {'{ AI }'}</code>
+ <h2>From infrastructure to <em>intelligent applications.</em></h2>
+ <h3 aria-label="Build. Automate. Secure. Scale. Innovate.">{'Build. Automate. Secure. Scale. Innovate.'.split(' ').map(word=><span key={word}><Letters text={word}/></span>)}</h3>
+ <p>Combining Linux, software engineering, automation, and intelligent technologies to create practical digital solutions.</p>
+ <a href="./?view=contact">Contact <ArrowRight size={17}/></a>
+ </section>
+ </main>
 }
